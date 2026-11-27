@@ -69,7 +69,7 @@ app.use("/api/v1/users", userRoutes);
 
 app.use("/api/v1/analytics", analyticsRouter);
 app.use("/api/v1/insights", insightsRouter);
-app.use("/api/v1/insights", insightsRoutes);
+
 // Unknown route
 app.use((_req, res) => {
   return res.status(404).json({
