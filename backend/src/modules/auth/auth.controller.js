@@ -1,5 +1,5 @@
 
-import { env } from "../../config/env.js";
+import { env, isClientOriginAllowed } from "../../config/env.js";
 import User from "../../models/User.js";
 
 import {
@@ -20,7 +20,7 @@ function cookieOptions() {
   return {
     httpOnly: true,
     secure: env.NODE_ENV === "production",
-    sameSite: "lax",
+    sameSite: env.NODE_ENV === "production" ? "none" : "lax",
     path: "/api/v1/auth",
   };
 }
@@ -43,7 +43,7 @@ function originIsAllowed(req, res) {
 
   // Non-browser clients such as Postman may omit Origin.
   // If a browser sends it, it must match the configured frontend.
-  if (origin && origin !== env.CLIENT_ORIGIN) {
+  if (!isClientOriginAllowed(origin)) {
     res.status(403).json({
       success: false,
       error: {

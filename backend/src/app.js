@@ -2,7 +2,7 @@
 import express from "express";
 import cookieParser from "cookie-parser";
 
-import { env } from "./config/env.js";
+import { isClientOriginAllowed } from "./config/env.js";
 import healthRoutes from "./routes/health.routes.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import subjectRoutes from "./modules/subjects/subject.routes.js";
@@ -15,7 +15,6 @@ import {
   analyticsRouter,
   insightsRouter,
 } from "./modules/analytics/analytics.routes.js";
-import insightsRoutes from "./modules/insights/insights.routes.js";
 import dashboardRoutes from "./modules/dashboard/dashboard.routes.js";
 const app = express();
 
@@ -28,7 +27,7 @@ app.use(express.json({ limit: "100kb" }));
 app.use((req, res, next) => {
   const origin = req.get("origin");
 
-  if (origin === env.CLIENT_ORIGIN) {
+  if (origin && isClientOriginAllowed(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Access-Control-Allow-Credentials", "true");
     res.setHeader("Vary", "Origin");
@@ -43,7 +42,7 @@ app.use((req, res, next) => {
   }
 
   if (req.method === "OPTIONS") {
-    if (origin && origin !== env.CLIENT_ORIGIN) {
+    if (origin && !isClientOriginAllowed(origin)) {
       return res.sendStatus(403);
     }
 

@@ -228,6 +228,7 @@ Create `backend/.env`:
 | `MONGODB_URI` | `your_mongodb_connection_string` | Local or Atlas |
 | `JWT_SECRET` | `your_secure_secret` | Long and random. Never reuse it. |
 | `NODE_ENV` | `development` | |
+| `CLIENT_ORIGIN` | `http://localhost:5173` | Frontend origin. Comma-separate multiple origins. |
 
 ```bash
 npm run dev      # starts src/server.js with Nodemon
@@ -245,7 +246,7 @@ npm install
 Create `frontend/.env`:
 
 ```env
-VITE_API_URL=http://localhost:5000/api/v1
+VITE_API_BASE_URL=http://localhost:5000/api/v1
 ```
 
 ```bash

@@ -1,6 +1,11 @@
 import { getAccessToken } from "../features/auth/authSession";
 
-const VITE_API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+const configuredApiUrl =
+  import.meta.env.VITE_API_BASE_URL ||
+  import.meta.env.VITE_API_URL ||
+  "http://localhost:5000/api/v1";
+
+const API_BASE_URL = configuredApiUrl.replace(/\/+$/, "");
 
 export async function apiRequest(path, options = {}) {
   const token = getAccessToken();
@@ -14,7 +19,7 @@ export async function apiRequest(path, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${VITE_API_BASE_URL}${path}`, {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
     credentials: "include",
     headers,

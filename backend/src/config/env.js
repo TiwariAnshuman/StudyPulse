@@ -24,7 +24,7 @@ const envSchema = z.object({
 
   CLIENT_ORIGIN: z
     .string()
-    .url("CLIENT_ORIGIN must be a valid URL"),
+    .min(1, "CLIENT_ORIGIN is required"),
 });
 
 const result = envSchema.safeParse(process.env);
@@ -43,3 +43,28 @@ if (!result.success) {
 }
 
 export const env = result.data;
+
+const configuredOrigins = env.CLIENT_ORIGIN
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
+export function isClientOriginAllowed(origin) {
+  if (!origin) return true;
+
+  if (configuredOrigins.includes(origin)) return true;
+
+  if (env.NODE_ENV !== "production") {
+    try {
+      const url = new URL(origin);
+      return (
+        (url.hostname === "localhost" || url.hostname === "127.0.0.1") &&
+        url.protocol === "http:"
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  return false;
+}
