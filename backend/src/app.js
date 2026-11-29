@@ -17,6 +17,9 @@ import {
 } from "./modules/analytics/analytics.routes.js";
 import dashboardRoutes from "./modules/dashboard/dashboard.routes.js";
 const app = express();
+// Required on Render so secure cookies work behind its proxy
+app.set("trust proxy", 1);
+
 
 app.disable("x-powered-by");
 

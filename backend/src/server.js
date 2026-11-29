@@ -6,14 +6,12 @@ async function startServer() {
   try {
     await connectDatabase();
 
-    app.listen(env.PORT, () => {
-      console.log(
-        `StudyPulse API running at http://localhost:${env.PORT}`,
-      );
+    app.listen(env.PORT, "0.0.0.0", () => {
+      console.log(`StudyPulse API running on port ${env.PORT}`);
     });
-  } catch {
-    console.error("Server startup failed.");
-    process.exitCode = 1;
+  } catch (error) {
+    console.error("Server startup failed:", error);
+    process.exit(1);
   }
 }
 
