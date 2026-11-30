@@ -3,12 +3,11 @@
 export default function Brand({ className = "" }) {
   return (
     <span className={`inline-flex items-center gap-3 ${className}`}>
-      <span
-        aria-hidden="true"
-        className="flex h-9 w-9 items-center justify-center rounded-control bg-primary text-lg font-semibold text-white"
-      >
-        S
-      </span>
+      <img
+        src="/LOGO.PNG.png"
+        alt="StudyPulse"
+        className="h-9 w-9 object-contain"
+      />
 
       <span className="text-lg font-semibold tracking-tight text-ink">
         StudyPulse
