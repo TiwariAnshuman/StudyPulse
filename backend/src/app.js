@@ -72,6 +72,15 @@ app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/analytics", analyticsRouter);
 app.use("/api/v1/insights", insightsRouter);
 
+
+// Temporary deployment diagnostic
+app.get("/api/v1/debug-check", (_req, res) => {
+  return res.status(200).json({
+    success: true,
+    message: "Latest StudyPulse backend code is running",
+  });
+});
+
 // Unknown route
 app.use((_req, res) => {
   return res.status(404).json({
