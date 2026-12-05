@@ -237,10 +237,10 @@ Then set `MONGODB_URI` to your local MongoDB or a development database connectio
 | `CLIENT_ORIGIN` | `http://localhost:5173` | Frontend origin. Comma-separate multiple origins. |
 | `RESEND_API_KEY` | *(blank locally)* | Required in production; backend only, never a `VITE_` variable. |
 | `RESEND_FROM_EMAIL` | *(blank locally)* | Required in production; use a sender on a verified Resend domain. |
-| `FRONTEND_URL` | `http://localhost:5173` | Required in production; fallback frontend URL for password-reset links. Browser reset requests use their allowed frontend origin. |
+| `FRONTEND_URL` | *(optional)* | Reset-link fallback override. Defaults from `CLIENT_ORIGIN`; browser requests use their allowed frontend origin. |
 
 The API connects to MongoDB before it starts listening. Use a separate development database rather than a production database URI: local testing can create, update, and delete records in the database named by the URI.
-Email delivery is optional in local development. To use it locally, set `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and `FRONTEND_URL` together; restart the backend after changing `.env`. Use a sender verified by Resend before using password recovery in production.
+Email delivery is optional in local development. To use it locally, set `RESEND_API_KEY` and `RESEND_FROM_EMAIL`; `FRONTEND_URL` can override the reset-link origin derived from `CLIENT_ORIGIN`. Restart the backend after changing `.env`. Use a sender verified by Resend before using password recovery in production.
 Resend's `onboarding@resend.dev` test sender can only deliver to the email address verified on your Resend account. To send reset links to other users, verify your own sending domain and use a sender address on that domain.
 
 ```bash

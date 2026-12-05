@@ -10,6 +10,32 @@ const optionalEnvironmentValue = z.preprocess(
   z.string().trim().min(1).optional(),
 );
 
+function getFrontendUrl(configuration) {
+  if (configuration.FRONTEND_URL) return configuration.FRONTEND_URL;
+
+  const origins = configuration.CLIENT_ORIGIN
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  for (const origin of origins) {
+    try {
+      const url = new URL(origin);
+      if (
+        (url.protocol === "http:" || url.protocol === "https:") &&
+        (configuration.NODE_ENV !== "production" ||
+          url.protocol === "https:")
+      ) {
+        return url.origin;
+      }
+    } catch {
+      continue;
+    }
+  }
+
+  return undefined;
+}
+
 const envSchema = z.object({
   PORT: z.coerce
     .number()
@@ -44,21 +70,13 @@ const envSchema = z.object({
     z.string().url().optional(),
   ),
 }).superRefine((configuration, context) => {
-  const emailConfigurationFields = [
-    "RESEND_API_KEY",
-    "RESEND_FROM_EMAIL",
-    "FRONTEND_URL",
-  ];
-  const hasAnyResendConfiguration = [
-    "RESEND_API_KEY",
-    "RESEND_FROM_EMAIL",
-  ].some(
+  const emailConfigurationFields = ["RESEND_API_KEY", "RESEND_FROM_EMAIL"];
+  const hasAnyResendConfiguration = emailConfigurationFields.some(
     (field) => configuration[field],
   );
-  const emailConfigurationIsRequired =
-    configuration.NODE_ENV === "production" || hasAnyResendConfiguration;
+  const frontendUrl = getFrontendUrl(configuration);
 
-  if (emailConfigurationIsRequired) {
+  if (configuration.NODE_ENV === "production" || hasAnyResendConfiguration) {
     for (const field of emailConfigurationFields) {
       if (configuration[field]) continue;
 
@@ -71,17 +89,26 @@ const envSchema = z.object({
             : `${field} is required when Resend email is configured`,
       });
     }
+
+    if (!frontendUrl) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["CLIENT_ORIGIN"],
+        message:
+          "CLIENT_ORIGIN must include a valid frontend origin or FRONTEND_URL must be set",
+      });
+    }
   }
 
   if (
     configuration.NODE_ENV === "production" &&
-    configuration.FRONTEND_URL &&
-    new URL(configuration.FRONTEND_URL).protocol !== "https:"
+    frontendUrl &&
+    new URL(frontendUrl).protocol !== "https:"
   ) {
     context.addIssue({
       code: z.ZodIssueCode.custom,
-      path: ["FRONTEND_URL"],
-      message: "FRONTEND_URL must use HTTPS in production",
+      path: [configuration.FRONTEND_URL ? "FRONTEND_URL" : "CLIENT_ORIGIN"],
+      message: "The frontend URL must use HTTPS in production",
     });
   }
 });
@@ -101,7 +128,10 @@ if (!result.success) {
   process.exit(1);
 }
 
-export const env = result.data;
+export const env = {
+  ...result.data,
+  FRONTEND_URL: getFrontendUrl(result.data),
+};
 
 const configuredOrigins = env.CLIENT_ORIGIN
   .split(",")

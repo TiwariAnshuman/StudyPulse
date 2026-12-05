@@ -90,15 +90,15 @@ Copy `backend/.env.example` to `backend/.env`, then set the normal database/JWT 
 | `CLIENT_ORIGIN` | Always | Comma-separated allowed browser origins |
 | `RESEND_API_KEY` | Required in production | Private Resend API key; never put in Vite variables |
 | `RESEND_FROM_EMAIL` | Required in production | Sender using a verified Resend domain |
-| `FRONTEND_URL` | Required in production | HTTPS fallback frontend URL; browser requests use their allowed `Origin` for reset links |
+| `FRONTEND_URL` | Optional override | Reset-link fallback; otherwise use an HTTPS origin from `CLIENT_ORIGIN` in production. Browser requests use their allowed `Origin`. |
 
-The three email variables may all remain empty in local development. In that case the API still starts, forgot-password responses remain generic, and delivery is not available. If either Resend credential or sender is configured, `FRONTEND_URL` must also be set; the API rejects partial Resend configuration at startup rather than failing only when a reset is requested. Restart the backend after changing `.env`. Resend's `onboarding@resend.dev` test sender can only deliver to the email address verified on your Resend account. Sending to app users requires a sender on a domain verified with Resend.
+Resend credentials may remain empty in local development. If either `RESEND_API_KEY` or `RESEND_FROM_EMAIL` is configured, both must be set. `CLIENT_ORIGIN` supplies the fallback reset-link origin; set `FRONTEND_URL` only when you need to override it. In production, `CLIENT_ORIGIN` must include an HTTPS frontend origin. Restart the backend after changing environment settings. Resend's `onboarding@resend.dev` test sender can only deliver to the email address verified on your Resend account. Sending to app users requires a sender on a domain verified with Resend.
 
 ## Deployment
 
 1. In Resend, create an API key and verify the sender domain through the DNS records Resend provides.
-2. In the existing backend hosting service (the deployment currently uses Render conventions), configure `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and the HTTPS `FRONTEND_URL`. Keep `RESEND_API_KEY` only in backend environment settings.
-3. Set `CLIENT_ORIGIN` to the exact deployed frontend origin, and keep `MONGODB_URI`, `JWT_SECRET`, and `NODE_ENV=production` configured on the backend.
+2. In the existing backend hosting service (the deployment currently uses Render conventions), configure `RESEND_API_KEY` and `RESEND_FROM_EMAIL`. Keep `RESEND_API_KEY` only in backend environment settings.
+3. Set `CLIENT_ORIGIN` to the deployed frontend origin; the backend derives its fallback reset-link URL from it. Optionally set `FRONTEND_URL` to override that fallback. Keep `MONGODB_URI`, `JWT_SECRET`, and `NODE_ENV=production` configured on the backend.
 4. Configure the frontend's `VITE_API_BASE_URL` as `https://<backend-host>/api/v1`; do not add email credentials to any `VITE_` variable.
 5. Redeploy, request a reset for a controlled account, confirm receipt from the verified sender, use the link once, and verify that a second use is rejected. This real-provider step was not executable here. Provider errors are logged server-side with the sanitized provider message and HTTP status; the public response stays generic to prevent account enumeration.
 
