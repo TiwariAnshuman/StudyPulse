@@ -8,6 +8,8 @@ import AppLayout from "../layouts/AppLayout";
 // Public pages
 import LandingPage from "../features/landing/LandingPage";
 import LoginPage from "../pages/LoginPage";
+import ForgotPasswordPage from "../pages/ForgotPasswordPage";
+import ResetPasswordPage from "../pages/ResetPasswordPage";
 import RegistrationPage from "../pages/RegestrationPage";
 import NotFoundPage from "../pages/NotFoundPage";
 import ConnectionCheckPage from "../pages/ConnectionCheckPage";
@@ -40,6 +42,14 @@ export const router = createBrowserRouter([
   {
     path: "/login",
     element: <LoginPage />,
+  },
+  {
+    path: "/forgot-password",
+    element: <ForgotPasswordPage />,
+  },
+  {
+    path: "/reset-password",
+    element: <ResetPasswordPage />,
   },
   {
     path: "/connection-check",

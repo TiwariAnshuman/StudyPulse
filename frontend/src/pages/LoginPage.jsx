@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff, LoaderCircle } from "lucide-react";
 
 import { apiRequest } from "../lib/api";
@@ -12,6 +12,7 @@ import Brand from "../components/ui/Brand";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { refreshUser } = useAuth();
 
   const [form, setForm] = useState({
@@ -98,6 +99,15 @@ export default function LoginPage() {
             preparation.
           </p>
 
+          {location.state?.notice && (
+            <p
+              role="status"
+              className="mt-6 rounded-control border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-primary"
+            >
+              {location.state.notice}
+            </p>
+          )}
+
           {error && (
             <div
               id="login-error"
@@ -167,6 +177,15 @@ export default function LoginPage() {
                   )}
                 </button>
               </div>
+            </div>
+
+            <div className="-mt-2 text-right">
+              <Link
+                to="/forgot-password"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+              >
+                Forgot password?
+              </Link>
             </div>
 
             <button

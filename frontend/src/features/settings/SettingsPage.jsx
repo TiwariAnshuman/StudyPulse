@@ -5,6 +5,7 @@ import { ArrowRight, Check, LoaderCircle } from "lucide-react";
 import { useAuth } from "../../app/useAuth";
 import { PageContainer, PageHeader } from "../../components/ui/Page";
 import { updateSettings } from "./settings.api";
+import AccountSecurity from "./AccountSecurity";
 
 const DEFAULT_THRESHOLDS = {
   level1MaxMinutes: 29,
@@ -380,6 +381,10 @@ export default function SettingsPage() {
             </div>
           </div>
         </form>
+
+        <div className="mt-4 space-y-4">
+          <AccountSecurity />
+        </div>
       </div>
     </PageContainer>
   );

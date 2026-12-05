@@ -1,10 +1,11 @@
-import argon2 from "argon2";
 import { createHash, randomBytes } from "node:crypto";
 import jwt from "jsonwebtoken";
 
 import { env } from "../../config/env.js";
+import PasswordResetToken from "../../models/PasswordResetToken.js";
 import User from "../../models/User.js";
 import RefreshSession from "../../models/RefreshSession.js";
+import { hashPassword, verifyPassword } from "./password.service.js";
 
 const ACCESS_TOKEN_TTL = "15m";
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -65,9 +66,7 @@ export async function registerUser(input) {
     );
   }
 
-  const passwordHash = await argon2.hash(input.password, {
-    type: argon2.argon2id,
-  });
+  const passwordHash = await hashPassword(input.password);
 
   try {
     const user = await User.create({
@@ -105,10 +104,7 @@ export async function loginUser(input) {
     );
   }
 
-  const passwordMatches = await argon2.verify(
-    user.passwordHash,
-    input.password,
-  );
+  const passwordMatches = await verifyPassword(user, input.password);
 
   if (!passwordMatches) {
     throw createAuthError(
@@ -272,4 +268,47 @@ export async function logoutUser(rawRefreshToken) {
     session.revokedAt = new Date();
     await session.save();
   }
+}
+
+export async function changePasswordUser(
+  userId,
+  currentPassword,
+  newPassword,
+) {
+  const user = await User.findById(userId).select("+passwordHash");
+
+  if (!user || !(await verifyPassword(user, currentPassword))) {
+    throw createAuthError(
+      "Current password is incorrect.",
+      401,
+      "INVALID_CURRENT_PASSWORD",
+    );
+  }
+
+  const passwordHash = await hashPassword(newPassword);
+  const updatedUser = await User.findOneAndUpdate(
+    {
+      _id: user._id,
+      passwordHash: user.passwordHash,
+    },
+    {
+      $set: { passwordHash },
+      $inc: { tokenVersion: 1 },
+    },
+    { new: true },
+  );
+
+  if (!updatedUser) {
+    throw createAuthError(
+      "Password changed during this request. Please try again.",
+      409,
+      "PASSWORD_CHANGE_CONFLICT",
+    );
+  }
+
+  await RefreshSession.updateMany(
+    { userId: user._id, revokedAt: null },
+    { $set: { revokedAt: new Date() } },
+  );
+  await PasswordResetToken.deleteMany({ userId: user._id });
 }

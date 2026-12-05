@@ -1,5 +1,15 @@
 
+import mongoose from "mongoose";
 import User from "../../models/User.js";
+import ActiveTimer from "../studyTimer/activeTimer.model.js";
+import StudySession from "../StudySessions/studySession.model.js";
+import TestResult from "../tests/test.model.js";
+import PasswordResetToken from "../../models/PasswordResetToken.js";
+import RefreshSession from "../../models/RefreshSession.js";
+import Subject from "../../models/Subject.js";
+import Task from "../../models/Task.js";
+import { supportsMongoTransactions } from "../../config/database.js";
+import { verifyPassword } from "../auth/password.service.js";
 
 const createServiceError = (
   message,
@@ -66,3 +76,45 @@ export const updateUserSettings = async (userId, payload) => {
     },
   };
 };
+
+async function deleteOwnedAccountData(userId, session) {
+  const options = session ? { session } : {};
+
+  await TestResult.deleteMany({ ownerId: userId }, options);
+  await StudySession.deleteMany({ ownerId: userId }, options);
+  await ActiveTimer.deleteMany({ ownerId: userId }, options);
+  await Task.deleteMany({ ownerId: userId }, options);
+  await Subject.deleteMany({ ownerId: userId }, options);
+  await PasswordResetToken.deleteMany({ userId }, options);
+  await RefreshSession.deleteMany({ userId }, options);
+
+  await User.deleteOne({ _id: userId }, options);
+}
+
+export async function deleteUserAccount(userId, currentPassword) {
+  const user = await User.findById(userId).select("+passwordHash");
+
+  if (!user || !(await verifyPassword(user, currentPassword))) {
+    throw createServiceError(
+      "Current password is incorrect.",
+      401,
+      "INVALID_CURRENT_PASSWORD",
+    );
+  }
+
+  if (await supportsMongoTransactions()) {
+    const session = await mongoose.startSession();
+
+    try {
+      await session.withTransaction(async () => {
+        await deleteOwnedAccountData(user._id, session);
+      });
+    } finally {
+      await session.endSession();
+    }
+
+    return;
+  }
+
+  await deleteOwnedAccountData(user._id);
+}

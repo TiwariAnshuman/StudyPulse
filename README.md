@@ -90,7 +90,7 @@ Only one timer can be active per user, and duplicate session creation is blocked
 
 | Area | What you can do |
 |---|---|
-| **Accounts** | Register, log in, keep a profile and preferences. Your data is yours alone. |
+| **Accounts** | Register, log in, manage preferences, change or reset a password, and permanently delete your account and its records. |
 | **Subjects** | Create subjects, start from the NEET preset, rename and recolour them, archive old ones without losing their history. |
 | **Planner** | Create, edit and delete tasks with a subject, optional topic, planned duration, priority and date. Statuses are To do, In progress, Completed. Overdue and carried-over tasks stay visible. |
 | **Focus timer** | Start against a subject or task, pause, resume, finish. State is restored from stored timestamps. |
@@ -220,15 +220,28 @@ cd backend
 npm install
 ```
 
-Create `backend/.env`:
+Create `backend/.env` from the example:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Then set `MONGODB_URI` to your local MongoDB or a development database connection string:
 
 | Variable | Example | Notes |
 |---|---|---|
 | `PORT` | `5000` | Port the API listens on |
-| `MONGODB_URI` | `your_mongodb_connection_string` | Local or Atlas |
-| `JWT_SECRET` | `your_secure_secret` | Long and random. Never reuse it. |
+| `MONGODB_URI` | `mongodb://127.0.0.1:27017/studypulse_dev` | Local MongoDB or a development Atlas database |
+| `JWT_SECRET` | `replace_with_a_random_secret_at_least_32_characters` | Use a long, random secret. Never reuse a production secret. |
 | `NODE_ENV` | `development` | |
 | `CLIENT_ORIGIN` | `http://localhost:5173` | Frontend origin. Comma-separate multiple origins. |
+| `RESEND_API_KEY` | *(blank locally)* | Required in production; backend only, never a `VITE_` variable. |
+| `RESEND_FROM_EMAIL` | *(blank locally)* | Required in production; use a sender on a verified Resend domain. |
+| `FRONTEND_URL` | `http://localhost:5173` | Required in production; fallback frontend URL for password-reset links. Browser reset requests use their allowed frontend origin. |
+
+The API connects to MongoDB before it starts listening. Use a separate development database rather than a production database URI: local testing can create, update, and delete records in the database named by the URI.
+Email delivery is optional in local development. To use it locally, set `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and `FRONTEND_URL` together; restart the backend after changing `.env`. Use a sender verified by Resend before using password recovery in production.
+Resend's `onboarding@resend.dev` test sender can only deliver to the email address verified on your Resend account. To send reset links to other users, verify your own sending domain and use a sender address on that domain.
 
 ```bash
 npm run dev      # starts src/server.js with Nodemon
@@ -268,7 +281,7 @@ StudyPulse is built in stages, and each stage has an exit condition so "done" me
 |---|---|---|
 | **MVP-A** | Auth, subjects, tasks, timer, sessions, dashboard basics | One full week of real planning and study tracking works |
 | **MVP-B** | Mock tests, analytics, heatmap, settings | Analytics match the defined test cases |
-| **MVP-C** | Insights, data export, account deletion, polish | Release checklist passes |
+| **MVP-C** | Insights, data export, polish | Release checklist passes |
 
 ### Where things stand
 
@@ -276,7 +289,7 @@ Code already exists across auth, subjects, tasks, sessions, timer, tests, analyt
 
 - [ ] Review integration consistency across modules
 - [ ] Finish dashboard functionality
-- [ ] Validate settings requirements
+- [ ] Validate account-management flows with an isolated integration-test database
 - [ ] Consolidate duplicated responsibilities
 - [ ] Set up automated QA
 
@@ -312,13 +325,13 @@ These are outside the MVP so the core workflow can get reliable first:
 - Question banks and flashcards
 - Native mobile apps
 
-Next up after the MVP: deeper analytics, evidence-based insights, data export, account deletion and privacy controls, and a better dashboard and mobile experience.
+Next up after the MVP: deeper analytics, evidence-based insights, data export and privacy controls, and a better dashboard and mobile experience.
 
 <br/>
 
 ## Documentation
 
-The design work lives in separate documents covering product requirements, architecture and technical decisions, database and API design, user workflows and acceptance criteria, analytics rules, and testing. When code and docs disagree, the docs are the reference.
+See [Account management and authentication](docs/account-management.md) for the account-feature audit, API contract, security controls, environment setup, and implementation history. Forgot Password and Reset Password are documented there as an approved scope addition; they were not part of the original PRD.
 
 <!-- TODO: link the PRD / TRD / API docs here once they're in the repo -->
 

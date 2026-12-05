@@ -96,3 +96,12 @@ export const updateUserSettingsSchema = z
       message: "At least one setting must be provided.",
     }
   );
+
+export const deleteAccountSchema = z
+  .object({
+    currentPassword: z
+      .string()
+      .min(1, "Current password is required.")
+      .max(128, "Password cannot exceed 128 characters."),
+  })
+  .strict();

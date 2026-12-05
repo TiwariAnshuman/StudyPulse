@@ -65,16 +65,20 @@ export function AuthProvider({ children }) {
     return currentUser;
   }, []);
 
+  const clearAuth = useCallback(() => {
+    clearAccessToken();
+    setUser(null);
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await apiRequest("/auth/logout", {
         method: "POST",
       });
     } finally {
-      clearAccessToken();
-      setUser(null);
+      clearAuth();
     }
-  }, []);
+  }, [clearAuth]);
 
   useEffect(() => {
     let active = true;
@@ -112,6 +116,7 @@ export function AuthProvider({ children }) {
     isAuthenticated: Boolean(user),
     refreshUser,
     logout,
+    clearAuth,
   };
 
   return (

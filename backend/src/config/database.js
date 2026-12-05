@@ -13,3 +13,11 @@ export async function connectDatabase() {
     throw error;
   }
 }
+
+export async function supportsMongoTransactions() {
+  const hello = await mongoose.connection.db.admin().command({
+    hello: 1,
+  });
+
+  return Boolean(hello.setName || hello.msg === "isdbgrid");
+}
