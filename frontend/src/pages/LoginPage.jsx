@@ -6,6 +6,7 @@ import { apiRequest } from "../lib/api";
 import { useAuth } from "../app/useAuth";
 import {
   clearAccessToken,
+  clearLogoutPending,
   setAccessToken,
 } from "../features/auth/authSession";
 import Brand from "../components/ui/Brand";
@@ -13,7 +14,8 @@ import Brand from "../components/ui/Brand";
 export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { refreshUser } = useAuth();
+  const { refreshUser, authExitNotice } = useAuth();
+  const notice = location.state?.notice ? location.state : authExitNotice;
 
   const [form, setForm] = useState({
     email: "",
@@ -60,6 +62,7 @@ export default function LoginPage() {
         );
       }
 
+      clearLogoutPending();
       setAccessToken(accessToken);
 
       // Load the authenticated user's profile.
@@ -99,12 +102,16 @@ export default function LoginPage() {
             preparation.
           </p>
 
-          {location.state?.notice && (
+          {notice?.notice && (
             <p
-              role="status"
-              className="mt-6 rounded-control border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-primary"
+              role={notice.logoutWarning ? "alert" : "status"}
+              className={`mt-6 rounded-control border px-4 py-3 text-sm ${
+                notice.logoutWarning
+                  ? "border-danger/30 bg-danger-subtle text-danger"
+                  : "border-primary/20 bg-primary/5 text-primary"
+              }`}
             >
-              {location.state.notice}
+              {notice.notice}
             </p>
           )}
 

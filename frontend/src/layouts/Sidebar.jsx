@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 
 import Brand from "../components/ui/Brand";
+import { useAuth } from "../app/useAuth";
+import LogoutButton from "./LogoutButton";
 
 const navigation = [
   {
@@ -64,6 +66,8 @@ function SidebarLink({ to, icon: Icon, label }) {
 }
 
 export default function Sidebar() {
+  const { user } = useAuth();
+
   return (
     <aside className="sticky top-0 hidden h-[100dvh] w-[248px] shrink-0 flex-col self-start overflow-y-auto border-r border-line bg-surface lg:flex">
       {/* Brand */}
@@ -93,9 +97,19 @@ export default function Sidebar() {
         ))}
       </nav>
 
-      {/* Settings stays visible at the bottom of the screen */}
       <div className="shrink-0 border-t border-line p-4">
         <SidebarLink to="/settings" icon={Settings} label="Settings" />
+        <div className="mt-3 border-t border-line pt-3">
+          <div className="mb-3 min-w-0 px-3">
+            <p className="truncate text-sm font-semibold text-ink">
+              {user?.displayName || "Your account"}
+            </p>
+            <p className="truncate text-xs text-muted">{user?.email}</p>
+          </div>
+          <LogoutButton
+            className="flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-sm font-medium text-muted transition-colors hover:bg-danger-subtle hover:text-danger disabled:opacity-60"
+          />
+        </div>
       </div>
     </aside>
   );

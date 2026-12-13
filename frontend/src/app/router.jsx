@@ -24,6 +24,12 @@ import TestsPage from "../features/tests/TestsPage";
 import TestDetail from "../features/tests/components/TestDetails";
 import AnalyticsPage from "../features/analytics/AnalyticsPage";
 import SettingsPage from "../features/settings/SettingsPage";
+import PersonalInformationPage from "../features/settings/PersonalInformationPage";
+import StudyPreferencesPage from "../features/settings/StudyPreferencesPage";
+import HeatmapSettingsPage from "../features/settings/HeatmapSettingsPage";
+import AccountSecurity from "../features/settings/AccountSecurity";
+import DataExportPage from "../features/settings/DataExportPage";
+import DeleteAccountPage from "../features/settings/DeleteAccountPage";
 
 export const router = createBrowserRouter([
   // ==========================================
@@ -102,6 +108,30 @@ export const router = createBrowserRouter([
           {
             path: "/settings",
             element: <SettingsPage />,
+          },
+          {
+            path: "/settings/personal-information",
+            element: <PersonalInformationPage />,
+          },
+          {
+            path: "/settings/study-preferences",
+            element: <StudyPreferencesPage />,
+          },
+          {
+            path: "/settings/heatmap",
+            element: <HeatmapSettingsPage />,
+          },
+          {
+            path: "/settings/password-security",
+            element: <AccountSecurity />,
+          },
+          {
+            path: "/settings/data-export",
+            element: <DataExportPage />,
+          },
+          {
+            path: "/settings/delete-account",
+            element: <DeleteAccountPage />,
           },
         ],
       },

@@ -9,6 +9,7 @@ import { AuthContext } from "./AuthContextValue";
 import { apiRequest } from "../lib/api";
 import {
   clearAccessToken,
+  getPendingLogoutNotice,
   setAccessToken,
 } from "../features/auth/authSession";
 
@@ -52,6 +53,7 @@ async function recoverSession() {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [authExitNotice, setAuthExitNotice] = useState(null);
 
   const refreshUser = useCallback(async () => {
     const result = await apiRequest("/auth/me");
@@ -62,29 +64,39 @@ export function AuthProvider({ children }) {
     }
 
     setUser(currentUser);
+    setAuthExitNotice(null);
     return currentUser;
   }, []);
 
-  const clearAuth = useCallback(() => {
+  const clearAuth = useCallback((exitNotice = null) => {
     clearAccessToken();
     setUser(null);
+    setAuthExitNotice(exitNotice);
   }, []);
 
   const logout = useCallback(async () => {
-    try {
-      await apiRequest("/auth/logout", {
-        method: "POST",
-      });
-    } finally {
-      clearAuth();
-    }
-  }, [clearAuth]);
+    await apiRequest("/auth/logout", {
+      method: "POST",
+    });
+  }, []);
 
   useEffect(() => {
     let active = true;
 
     async function initializeAuth() {
       try {
+        const pendingLogoutNotice = getPendingLogoutNotice();
+        if (pendingLogoutNotice) {
+          clearAccessToken();
+
+          if (active) {
+            setUser(null);
+            setAuthExitNotice(pendingLogoutNotice);
+          }
+
+          return;
+        }
+
         const currentUser = await recoverSession();
 
         if (active) {
@@ -114,6 +126,7 @@ export function AuthProvider({ children }) {
     user,
     loading,
     isAuthenticated: Boolean(user),
+    authExitNotice,
     refreshUser,
     logout,
     clearAuth,

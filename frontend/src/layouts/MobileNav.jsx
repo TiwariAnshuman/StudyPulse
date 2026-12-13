@@ -11,6 +11,8 @@ import {
   ClipboardList,
   Settings,
 } from "lucide-react";
+import { useAuth } from "../app/useAuth";
+import LogoutButton from "./LogoutButton";
 
 const mainLinks = [
   { label: "Home", path: "/dashboard", icon: LayoutDashboard },
@@ -42,6 +44,7 @@ function ActiveBar() {
 
 export default function MobileNav() {
   const { pathname } = useLocation();
+  const { user } = useAuth();
 
   // The sheet is open only on the page where it was opened, so any
   // navigation (tap, back button) closes it without extra effects.
@@ -95,7 +98,7 @@ export default function MobileNav() {
         {moreOpen && (
           <div
             id="more-pages"
-            className="animate-sheet-in absolute inset-x-0 bottom-full rounded-t-panel border-t border-line bg-surface px-2 pb-2 pt-1 shadow-lg"
+            className="animate-sheet-in absolute inset-x-0 bottom-full max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-t-panel border-t border-line bg-surface px-2 pb-2 pt-1 shadow-lg"
           >
             <p className="px-4 pb-1 pt-3 text-xs font-semibold text-muted">
               More pages
@@ -122,6 +125,14 @@ export default function MobileNav() {
                 </NavLink>
               );
             })}
+            <div className="mt-2 border-t border-line px-2 pt-2">
+              <p className="truncate px-2 pb-2 text-xs text-muted">
+                {user?.displayName || user?.email || "Your account"}
+              </p>
+              <LogoutButton
+                className="flex min-h-12 w-full items-center gap-3 rounded-control px-3 text-base font-medium text-danger hover:bg-danger-subtle"
+              />
+            </div>
           </div>
         )}
 

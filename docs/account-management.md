@@ -79,7 +79,7 @@ Rate limits are five change-password and forgot-password attempts per 15 minutes
 
 ## Environment and local use
 
-Copy `backend/.env.example` to `backend/.env`, then set the normal database/JWT values for a development environment. The example uses a local `studypulse_dev` database. Do not point local testing or destructive tests at production data.
+Copy `backend/.env.example` to `backend/.env`, then set the normal database/JWT values for a development environment. The example defaults to local MongoDB at `127.0.0.1:27017/studypulse_dev`; replace `MONGODB_URI` with the commented Atlas SRV option to use a development Atlas cluster. Use a dedicated Atlas database user, URL-encode special characters in its password, and allow your development machine's IP in Atlas Network Access. Keep credentials only in the ignored `backend/.env`; never commit an Atlas URI or use production data for local/destructive testing. Connection options are left at the MongoDB driver's defaults apart from the existing 5-second server-selection timeout, which avoids arbitrary pool sizing for this low-volume development application.
 
 | Variable | Required | Purpose |
 |---|---|---|
@@ -93,6 +93,8 @@ Copy `backend/.env.example` to `backend/.env`, then set the normal database/JWT 
 | `FRONTEND_URL` | Optional override | Reset-link fallback; otherwise use an HTTPS origin from `CLIENT_ORIGIN` in production. Browser requests use their allowed `Origin`. |
 
 Resend credentials may remain empty in local development. If either `RESEND_API_KEY` or `RESEND_FROM_EMAIL` is configured, both must be set. `CLIENT_ORIGIN` supplies the fallback reset-link origin; set `FRONTEND_URL` only when you need to override it. In production, `CLIENT_ORIGIN` must include an HTTPS frontend origin. Restart the backend after changing environment settings. Resend's `onboarding@resend.dev` test sender can only deliver to the email address verified on your Resend account. Sending to app users requires a sender on a domain verified with Resend.
+
+The Settings interface currently has no data-export API contract, so JSON/CSV downloads remain unavailable. Password recovery is implemented through the existing Resend-backed forgot/reset endpoints and requires valid local or production mail-provider configuration for delivery.
 
 ## Deployment
 
